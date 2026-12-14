@@ -6,6 +6,14 @@
 
 This repository is a public snapshot based on the `dsh-purge-community` **1.7.33** upstream release by [`kingcharleslzy-ai/dsh-purge`](https://github.com/kingcharleslzy-ai/dsh-purge), with two local compatibility fixes for **DSH Desktop 0.3.0-rc.2**. It is an independently maintained snapshot, not an official upstream release.
 
+| Item | Version / identifier | Source |
+| --- | --- | --- |
+| **Upstream official version** | `dsh-purge-community` **1.7.33** | [Upstream official Release v1.7.33](https://github.com/kingcharleslzy-ai/dsh-purge/releases/tag/v1.7.33) |
+| **This repository** | **1.7.33 + local hotfix for DSH 0.3.0-rc.2** (locally patched snapshot, not a newer upstream version) | this repository's `main` |
+| **Verified host** | DSH Desktop **0.3.0-rc.2** (the host version under test, not the plugin version) | local compatibility verification, see [MODIFICATIONS.md](../MODIFICATIONS.md) |
+
+> Version note: the upstream official release and this snapshot both have `package.json` version `1.7.33`; this repository only adds two local rc.2 hotfixes without bumping the package version.
+
 **Snapshot**: `dsh-purge-community 1.7.33` + local rc.2 hotfix · **Verified host**: DSH Desktop 0.3.0-rc.2 · [Modifications](MODIFICATIONS.md) · [Hotfix patch](rc2-hotfix.patch)
 
 **Attribution**: the original `dsh-purge` is by 小杨 / YuJunZhiXue; the community fork is maintained at `kingcharleslzy-ai/dsh-purge`. The upstream `LICENSE` (MIT), `NOTICE.md`, `CONTRIBUTORS.md` and attribution files are retained.

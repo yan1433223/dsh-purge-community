@@ -1,7 +1,11 @@
 # Local modifications — DSH Desktop 0.3.0-rc.2 compatibility snapshot
 
-This repository is a public snapshot of `dsh-purge-community` **1.7.33** with small local
-compatibility fixes for **DSH Desktop 0.3.0-rc.2**. It is derived from the MIT-licensed community fork
+**Upstream official release:** `dsh-purge-community` **1.7.33** from
+[`kingcharleslzy-ai/dsh-purge` release v1.7.33](https://github.com/kingcharleslzy-ai/dsh-purge/releases/tag/v1.7.33).
+
+**This repository:** the same `1.7.33` package version plus **local compatibility hotfixes for DSH Desktop
+0.3.0-rc.2**. It is a public, independently patched snapshot, not an official upstream release and not a
+new upstream version number. It is derived from the MIT-licensed community fork
 [`kingcharleslzy-ai/dsh-purge`](https://github.com/kingcharleslzy-ai/dsh-purge), which itself derives
 from the original `dsh-purge` by 小杨 / YuJunZhiXue. The original `LICENSE`, `NOTICE.md`,
 `CONTRIBUTORS.md` and attribution files are preserved. This snapshot is not an official upstream release.

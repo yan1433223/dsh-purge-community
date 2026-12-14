@@ -6,6 +6,14 @@
 
 本仓库基于 [`kingcharleslzy-ai/dsh-purge`](https://github.com/kingcharleslzy-ai/dsh-purge) 的 `dsh-purge-community` **1.7.33** 发行包，加入针对 **DSH Desktop 0.3.0-rc.2** 的两项本地兼容修复。它是独立维护的公开快照，不是上游官方发行版。
 
+| 项目 | 版本 / 标识 | 来源 |
+| --- | --- | --- |
+| **上游官方版本** | `dsh-purge-community` **1.7.33** | [上游官方 Release v1.7.33](https://github.com/kingcharleslzy-ai/dsh-purge/releases/tag/v1.7.33) |
+| **本仓库版本** | **1.7.33 + DSH 0.3.0-rc.2 本地热修**（本地修订快照，不是新的上游版本号） | 本仓库 `main` |
+| **验证宿主** | DSH Desktop **0.3.0-rc.2**（测试的是宿主版本，不是本插件版本） | 本机兼容性验证，见 [MODIFICATIONS.md](MODIFICATIONS.md) |
+
+> 版本号说明：上游官方版本与本仓库 `package.json` 的插件版本号同为 `1.7.33`；本仓库只增加了两项 rc.2 本地热修，未改版本号。
+
 **当前快照**：`dsh-purge-community 1.7.33` + 本地 rc.2 热修 · **验证宿主**：DSH Desktop 0.3.0-rc.2 · [修改说明](MODIFICATIONS.md) · [热修补丁](rc2-hotfix.patch) · [English docs](docs/README.en.md)
 
 **原项目与署名**：小杨 / YuJunZhiXue 是历史上游 `dsh-purge` 的作者；[`kingcharleslzy-ai/dsh-purge`](https://github.com/kingcharleslzy-ai/dsh-purge) 是独立维护的社区分支。本仓库保留原 `LICENSE`（MIT）、`NOTICE.md`、`CONTRIBUTORS.md` 和上游署名。详见[署名记录](NOTICE.md)与[许可证](LICENSE)。
