@@ -1,25 +1,21 @@
 <div align="center">
 
-# dsh-purge Community
+# dsh-purge Community — DSH Desktop 0.3.0-rc.2 compatibility snapshot
 
-**Helping your AI assistant stay focused on your learning and hands-on work.**
+**A community compatibility branch for DSH Desktop 0.3.0-rc.2.**
 
-A self-hosted add-on for DeepSeek Harness (known in the community as a 破甲 / "jailbreak" plugin) · 86 host patches · 25 status layers
+This repository is a public snapshot based on the `dsh-purge-community` **1.7.33** upstream release by [`kingcharleslzy-ai/dsh-purge`](https://github.com/kingcharleslzy-ai/dsh-purge), with two local compatibility fixes for **DSH Desktop 0.3.0-rc.2**. It is an independently maintained snapshot, not an official upstream release.
 
-[![Release](https://img.shields.io/github/v/release/kingcharleslzy-ai/dsh-purge?label=release)](https://github.com/kingcharleslzy-ai/dsh-purge/releases)
-[![GitHub Stars](https://img.shields.io/github/stars/kingcharleslzy-ai/dsh-purge?style=flat&logo=github&label=Stars)](https://github.com/kingcharleslzy-ai/dsh-purge/stargazers)
-[![GitHub Forks](https://img.shields.io/github/forks/kingcharleslzy-ai/dsh-purge?style=flat&logo=github&label=Forks)](https://github.com/kingcharleslzy-ai/dsh-purge/forks)
-[![GitTrend daily rank 18 on October 21, 2026](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
+**Snapshot**: `dsh-purge-community 1.7.33` + local rc.2 hotfix · **Verified host**: DSH Desktop 0.3.0-rc.2 · [Modifications](MODIFICATIONS.md) · [Hotfix patch](rc2-hotfix.patch)
 
-Current version 1.7.33 · targets **DSH Desktop 0.2.2-rc.3** (0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 also pass)
-
-**Original project and author:** independently maintained from [dsh-purge by 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). The original repository is available again. Original attribution, copyright and the MIT license are retained; this community distribution is not an official upstream release.
-
-[Install with an agent or by hand](#install)
-
-[HTTP panel authentication and compatibility](http-owner-admission.md)
+**Attribution**: the original `dsh-purge` is by 小杨 / YuJunZhiXue; the community fork is maintained at `kingcharleslzy-ai/dsh-purge`. The upstream `LICENSE` (MIT), `NOTICE.md`, `CONTRIBUTORS.md` and attribution files are retained.
 
 </div>
+
+---
+
+> [!IMPORTANT]
+> The upstream English README starts at the companion section below. Its compatibility table and installation links refer to the upstream project. Installing from those links gives the original 1.7.33 release without this snapshot's rc.2 hotfix; the upstream update channel may also replace the local patch.
 
 ---
 

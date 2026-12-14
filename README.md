@@ -1,30 +1,38 @@
 <div align="center">
 
-# dsh-purge Community
+# dsh-purge Community · DSH Desktop 0.3.0-rc.2 兼容快照
 
-**让 AI 更专注地辅助你的学习与动手实验。**
+**面向 DSH Desktop 0.3.0-rc.2 的社区版兼容分支。**
 
-给 DeepSeek Harness 的自托管控件（俗称「破甲」插件）· 73 条宿主补丁 · 25 层状态自检 · 左侧栏整页设置
+本仓库基于 [`kingcharleslzy-ai/dsh-purge`](https://github.com/kingcharleslzy-ai/dsh-purge) 的 `dsh-purge-community` **1.7.33** 发行包，加入针对 **DSH Desktop 0.3.0-rc.2** 的两项本地兼容修复。它是独立维护的公开快照，不是上游官方发行版。
 
-[![Release](https://img.shields.io/github/v/release/kingcharleslzy-ai/dsh-purge?label=release)](https://github.com/kingcharleslzy-ai/dsh-purge/releases)
-[![Checks](https://github.com/kingcharleslzy-ai/dsh-purge/actions/workflows/community.yml/badge.svg)](https://github.com/kingcharleslzy-ai/dsh-purge/actions/workflows/community.yml)
-[![GitHub Stars](https://img.shields.io/github/stars/kingcharleslzy-ai/dsh-purge?style=flat&logo=github&label=Stars)](https://github.com/kingcharleslzy-ai/dsh-purge/stargazers)
-[![GitHub Forks](https://img.shields.io/github/forks/kingcharleslzy-ai/dsh-purge?style=flat&logo=github&label=Forks)](https://github.com/kingcharleslzy-ai/dsh-purge/forks)
-[![GitTrend 日榜第 18 名，2026 年 10 月 21 日](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
+**当前快照**：`dsh-purge-community 1.7.33` + 本地 rc.2 热修 · **验证宿主**：DSH Desktop 0.3.0-rc.2 · [修改说明](MODIFICATIONS.md) · [热修补丁](rc2-hotfix.patch) · [English docs](docs/README.en.md)
 
-当前版本 **1.7.33** · 适配 **DSH Desktop 0.2.2-rc.3**（0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 同样通过） · [English](docs/README.en.md)
+**原项目与署名**：小杨 / YuJunZhiXue 是历史上游 `dsh-purge` 的作者；[`kingcharleslzy-ai/dsh-purge`](https://github.com/kingcharleslzy-ai/dsh-purge) 是独立维护的社区分支。本仓库保留原 `LICENSE`（MIT）、`NOTICE.md`、`CONTRIBUTORS.md` 和上游署名。详见[署名记录](NOTICE.md)与[许可证](LICENSE)。
 
-1.7.33 隔离 Windows 升级守卫的模块缓存、区分交接超时与探测失败，并让补丁 #18 按结果判定。[发行说明](https://github.com/kingcharleslzy-ai/dsh-purge/releases/tag/v1.7.33)。
+[本地修改说明](#本地修改说明) · [上游原版 README 内容](#搭配插件)
 
-**原项目与作者**：小杨 / YuJunZhiXue 是历史上游 dsh-purge 的作者署名。本仓库独立维护社区版，保留上游版权和 MIT 许可证。历史署名不代表对当前同名 GitHub 账号身份的核实。详见[署名记录](NOTICE.md)与[许可证](LICENSE)。
-
-[让 AI 安装或自己安装](#安装)
-
-[面板身份验证与兼容边界](docs/http-owner-admission.md)
-
-**宿主范围**　目前支持官方 Desktop 和 Web。TUI、headless 暂无独立适配，文件自检无法确认会话中的预设注册或重启目标。多 profile 环境请核对实际运行的 profile 和宿主目录。第三方客户端的外壳版本与内核版本要分别记录，内核相同也可能使用不同的更新器和插件面板。
+**宿主范围**　本快照针对官方 DSH Desktop 0.3.0-rc.2 做了本地验证；其他版本请以上游兼容说明和实际自检结果为准。
 
 </div>
+
+---
+
+> [!IMPORTANT]
+> 从下方「搭配插件」开始的说明、徽章、安装链接、版本表和许可证引用来自上游 `1.7.33` 的 README，保留用于功能说明与署名。
+> - 上游正文里的“已验证宿主”清单没有包含本仓库的 `0.3.0-rc.2` 本地验证；这是上游的原始兼容记录。
+> - 上游安装链接和自动更新指向 `kingcharleslzy-ai/dsh-purge`；直接按这些链接安装得到的是原版 `1.7.33`，不会自动包含本仓库的两项 rc.2 修复。
+> - 这是源码/发行包兼容快照，仓库当前不提供独立的 GitHub Release 安装包。
+
+
+## 本地修改说明
+
+本仓库相对上游 `1.7.33` 只修改了两个文件，完整差异见 [`rc2-hotfix.patch`](rc2-hotfix.patch) 与 [`MODIFICATIONS.md`](MODIFICATIONS.md)：
+
+- `lib/core.js`：`sessionOwner()` 支持整个 `0.3.0-rc.N` 系列，不再只匹配 `0.3.0-rc.1`。
+- `lib/extract-asar.js`：在保留签名和打包文件严格校验的前提下，兼容 rc.2 官方归档中 `unpacked` 原生文件头部元数据与实际 sidecar 文件不一致的问题。
+
+本地验证中提取校验通过，补丁写入 0 失败；本仓库不包含 Windows handoff helper 修复或更新 TLS 修复，也不是完整的上游开发仓库历史。
 
 ---
 
