@@ -1,0 +1,83 @@
+diff --git a/lib/core.js b/lib/core.js
+index 42ae534..9b8ae9b 100644
+--- a/lib/core.js
++++ b/lib/core.js
+@@ -3134,8 +3134,12 @@ function sessionOwner(file, oldName, newName) {
+   const scope = path.dirname(path.dirname(path.dirname(file)));
+   try {
+     const manifest = JSON.parse(fs.readFileSync(path.join(scope, oldName, "package.json"), "utf8"));
+-    if (manifest.name === "@deepseek-ai/" + oldName && manifest.version === "0.3.0-rc.1") {
+-      return path.join(scope, newName, "lib", "index.js");
++    if (manifest.name === "@deepseek-ai/" + oldName && /^0\.3\.0-rc\.\d+$/u.test(String(manifest.version))) {
++      const ownerDir = path.join(scope, newName);
++      try {
++        const owner = JSON.parse(fs.readFileSync(path.join(ownerDir, "package.json"), "utf8"));
++        if (owner.name === "@deepseek-ai/" + newName) return path.join(ownerDir, "lib", "index.js");
++      } catch { /* sibling missing: keep the old target */ }
+     }
+   } catch { /* Legacy layouts may lack package metadata. Exact anchors still apply. */ }
+   return file;
+diff --git a/lib/extract-asar.js b/lib/extract-asar.js
+index 3add1f1..a9b6a9c 100644
+--- a/lib/extract-asar.js
++++ b/lib/extract-asar.js
+@@ -369,6 +369,18 @@ function verifyFileDigest(disk, file, digest, buffer, rel) {
+   }
+ }
+ 
++function fileDigestHex(disk, file, buffer) {
++  const fd = disk.openSync(file, "r");
++  try {
++    const hash = createHash("sha256");
++    let bytes;
++    while ((bytes = disk.readSync(fd, buffer, 0, buffer.length, null)) > 0) hash.update(buffer.subarray(0, bytes));
++    return hash.digest("hex");
++  } finally {
++    disk.closeSync(fd);
++  }
++}
++
+ /** Check the complete manifest after copying external unpacked entries and before renaming any live directory. */
+ export function verifyStagedAsar(asarPath, stage) {
+   const afs = archiveFs();
+@@ -389,16 +401,31 @@ export function verifyStagedAsar(asarPath, stage) {
+         && path.resolve(path.dirname(file), disk.readlinkSync(file)) === path.resolve(stage, archiveLinkPath(info.link))) continue;
+       if (!directory && info.link === undefined && stat.isFile()) {
+         const signedDigest = info.unpacked && signedFiles?.get(rel);
+-        if (signedDigest || stat.size === info.size) {
+-          if (signedDigest) verifyFileDigest(disk, file, signedDigest, buffer, rel);
+-          else if (info.unpacked && info.integrity) {
+-            if (info.integrity.algorithm !== "SHA256" || !/^[0-9a-f]{64}$/i.test(info.integrity.hash)) {
+-              throw new Error(`invalid unpacked integrity: ${rel}`);
+-            }
+-            verifyFileDigest(disk, file, info.integrity.hash.toLowerCase(), buffer, rel);
+-          }
++        if (signedDigest) {
++          verifyFileDigest(disk, file, signedDigest, buffer, rel);
+           continue;
+         }
++        if (!info.unpacked) {
++          if (stat.size === info.size) continue;
++        } else {
++          let headerVerified = false;
++          const hash = info.integrity;
++          if (hash && hash.algorithm === "SHA256" && /^[0-9a-f]{64}$/i.test(hash.hash) && stat.size === info.size) {
++            try {
++              verifyFileDigest(disk, file, hash.hash.toLowerCase(), buffer, rel);
++              headerVerified = true;
++            } catch { headerVerified = false; }
++          }
++          if (headerVerified) continue;
++          // rc.2 stale-header fallback: staged file must be byte-identical to
++          // the official extracted sidecar copy.
++          const source = path.join(`${asarPath}.unpacked`, rel);
++          try {
++            const sourceStat = disk.lstatSync(source);
++            if (sourceStat.isFile() && sourceStat.size === stat.size
++              && fileDigestHex(disk, source, buffer) === fileDigestHex(disk, file, buffer)) continue;
++          } catch { /* fall through to strict failure */ }
++        }
+       }
+       throw new Error(`unexpected entry type, size or link target: ${rel}`);
+     }
+
