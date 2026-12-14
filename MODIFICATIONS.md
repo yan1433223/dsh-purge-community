@@ -13,6 +13,9 @@ from the original `dsh-purge` by 小杨 / YuJunZhiXue. The original `LICENSE`, `
 Upstream issue context: <https://github.com/kingcharleslzy-ai/dsh-purge/issues/428>
 (DSH 0.3.0-rc.2 × dsh-purge-community 1.7.33 compatibility report).
 
+Upstream pull request with the same reviewed logic and regression tests:
+<https://github.com/kingcharleslzy-ai/dsh-purge/pull/434> (prepared for review; merge status may change).
+
 ## Changed files (vs. upstream 1.7.33 release archive)
 
 The unified diff is also stored in [`rc2-hotfix.patch`](rc2-hotfix.patch). Only these two upstream
@@ -27,11 +30,14 @@ files differ from the 1.7.33 release archive:
 2. `lib/extract-asar.js`
    - DSH 0.3.0-rc.2's `app.asar` header metadata for some `unpacked` native files is stale relative
      to the actual `app.asar.unpacked` files shipped by the official installer.
-   - `verifyStagedAsar()` still verifies signed files and packed file sizes strictly. For normal
-     unpacked entries it verifies the header size + SHA-256.
-   - If an unpacked entry's header size/hash is stale, it now falls back to accepting the entry only
-     when it is a regular file byte-identical (same size + SHA-256) to the official
-     `${appAsar}.unpacked/<relative-path>` source file. Missing, mismatched or modified files still fail.
+   - `verifyStagedAsar()` still verifies signed files and packed files under their original rules.
+     Normal unpacked entries still require the header size + SHA-256; unpacked entries without
+     declared integrity keep the original size-only rule.
+   - Only when an unpacked entry's size or integrity hash does not match its header, it falls back to
+     accepting the entry only when both the staged file and the official `${appAsar}.unpacked/<rel>`
+     source are regular files with identical size and SHA-256. Otherwise the original error is kept:
+     `SHA256 mismatch` for a same-size digest mismatch, or `unexpected entry type, size or link target`
+     for a size mismatch. Missing, mismatched or modified files still fail.
 
 ## Verification notes
 

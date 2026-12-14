@@ -1,8 +1,8 @@
 diff --git a/lib/core.js b/lib/core.js
-index 42ae534..9b8ae9b 100644
+index 42ae534..fe27088 100644
 --- a/lib/core.js
 +++ b/lib/core.js
-@@ -3134,8 +3134,12 @@ function sessionOwner(file, oldName, newName) {
+@@ -3134,8 +3134,10 @@ function sessionOwner(file, oldName, newName) {
    const scope = path.dirname(path.dirname(path.dirname(file)));
    try {
      const manifest = JSON.parse(fs.readFileSync(path.join(scope, oldName, "package.json"), "utf8"));
@@ -10,74 +10,82 @@ index 42ae534..9b8ae9b 100644
 -      return path.join(scope, newName, "lib", "index.js");
 +    if (manifest.name === "@deepseek-ai/" + oldName && /^0\.3\.0-rc\.\d+$/u.test(String(manifest.version))) {
 +      const ownerDir = path.join(scope, newName);
-+      try {
-+        const owner = JSON.parse(fs.readFileSync(path.join(ownerDir, "package.json"), "utf8"));
-+        if (owner.name === "@deepseek-ai/" + newName) return path.join(ownerDir, "lib", "index.js");
-+      } catch { /* sibling missing: keep the old target */ }
++      const owner = JSON.parse(fs.readFileSync(path.join(ownerDir, "package.json"), "utf8"));
++      if (owner.name === "@deepseek-ai/" + newName) return path.join(ownerDir, "lib", "index.js");
      }
    } catch { /* Legacy layouts may lack package metadata. Exact anchors still apply. */ }
    return file;
 diff --git a/lib/extract-asar.js b/lib/extract-asar.js
-index 3add1f1..a9b6a9c 100644
+index 3add1f1..72a4bc7 100644
 --- a/lib/extract-asar.js
 +++ b/lib/extract-asar.js
-@@ -369,6 +369,18 @@ function verifyFileDigest(disk, file, digest, buffer, rel) {
+@@ -355,7 +355,7 @@ export function overlayAsarUnpacked(asarPath, destDir) {
+   return { copied };
+ }
+ 
+-function verifyFileDigest(disk, file, digest, buffer, rel) {
++function fileDigestHex(disk, file, buffer) {
+   const fd = disk.openSync(file, "r");
+   try {
+     const hash = createHash("sha256");
+@@ -363,12 +363,27 @@ function verifyFileDigest(disk, file, digest, buffer, rel) {
+     while ((bytes = disk.readSync(fd, buffer, 0, buffer.length, null)) > 0) {
+       hash.update(buffer.subarray(0, bytes));
+     }
+-    if (hash.digest("hex") !== digest) throw new Error(`SHA256 mismatch: ${rel}`);
++    return hash.digest("hex");
+   } finally {
+     disk.closeSync(fd);
    }
  }
  
-+function fileDigestHex(disk, file, buffer) {
-+  const fd = disk.openSync(file, "r");
-+  try {
-+    const hash = createHash("sha256");
-+    let bytes;
-+    while ((bytes = disk.readSync(fd, buffer, 0, buffer.length, null)) > 0) hash.update(buffer.subarray(0, bytes));
-+    return hash.digest("hex");
-+  } finally {
-+    disk.closeSync(fd);
-+  }
++function verifyFileDigest(disk, file, digest, buffer, rel) {
++  if (fileDigestHex(disk, file, buffer) !== digest) throw new Error(`SHA256 mismatch: ${rel}`);
++}
++
++// Some official Electron builds leave stale size/integrity metadata in the
++// archive header for unpacked native files. Accept that stale header only when
++// the staged file is a regular file byte-identical to the official sidecar.
++function matchesUnpackedSource(disk, asarPath, rel, stagedDigest, size, buffer) {
++  const source = path.join(`${asarPath}.unpacked`, ...rel.split("/"));
++  let sourceStat;
++  try { sourceStat = disk.lstatSync(source); } catch { return false; }
++  if (!sourceStat.isFile() || sourceStat.size !== size) return false;
++  return fileDigestHex(disk, source, buffer) === stagedDigest;
 +}
 +
  /** Check the complete manifest after copying external unpacked entries and before renaming any live directory. */
  export function verifyStagedAsar(asarPath, stage) {
    const afs = archiveFs();
-@@ -389,16 +401,31 @@ export function verifyStagedAsar(asarPath, stage) {
+@@ -389,15 +404,26 @@ export function verifyStagedAsar(asarPath, stage) {
          && path.resolve(path.dirname(file), disk.readlinkSync(file)) === path.resolve(stage, archiveLinkPath(info.link))) continue;
        if (!directory && info.link === undefined && stat.isFile()) {
          const signedDigest = info.unpacked && signedFiles?.get(rel);
 -        if (signedDigest || stat.size === info.size) {
 -          if (signedDigest) verifyFileDigest(disk, file, signedDigest, buffer, rel);
 -          else if (info.unpacked && info.integrity) {
--            if (info.integrity.algorithm !== "SHA256" || !/^[0-9a-f]{64}$/i.test(info.integrity.hash)) {
--              throw new Error(`invalid unpacked integrity: ${rel}`);
--            }
--            verifyFileDigest(disk, file, info.integrity.hash.toLowerCase(), buffer, rel);
--          }
 +        if (signedDigest) {
 +          verifyFileDigest(disk, file, signedDigest, buffer, rel);
-           continue;
-         }
++          continue;
++        }
 +        if (!info.unpacked) {
 +          if (stat.size === info.size) continue;
 +        } else {
-+          let headerVerified = false;
-+          const hash = info.integrity;
-+          if (hash && hash.algorithm === "SHA256" && /^[0-9a-f]{64}$/i.test(hash.hash) && stat.size === info.size) {
-+            try {
-+              verifyFileDigest(disk, file, hash.hash.toLowerCase(), buffer, rel);
-+              headerVerified = true;
-+            } catch { headerVerified = false; }
-+          }
-+          if (headerVerified) continue;
-+          // rc.2 stale-header fallback: staged file must be byte-identical to
-+          // the official extracted sidecar copy.
-+          const source = path.join(`${asarPath}.unpacked`, rel);
-+          try {
-+            const sourceStat = disk.lstatSync(source);
-+            if (sourceStat.isFile() && sourceStat.size === stat.size
-+              && fileDigestHex(disk, source, buffer) === fileDigestHex(disk, file, buffer)) continue;
-+          } catch { /* fall through to strict failure */ }
-+        }
++          let headerDigest = "";
++          if (info.integrity) {
+             if (info.integrity.algorithm !== "SHA256" || !/^[0-9a-f]{64}$/i.test(info.integrity.hash)) {
+               throw new Error(`invalid unpacked integrity: ${rel}`);
+             }
+-            verifyFileDigest(disk, file, info.integrity.hash.toLowerCase(), buffer, rel);
++            headerDigest = info.integrity.hash.toLowerCase();
+           }
+-          continue;
++          // Preserve the original size-only rule for unpacked entries that do not declare integrity.
++          if (!headerDigest && stat.size === info.size) continue;
++          const stagedDigest = fileDigestHex(disk, file, buffer);
++          if (headerDigest && stat.size === info.size && stagedDigest === headerDigest) continue;
++          if (matchesUnpackedSource(disk, asarPath, rel, stagedDigest, stat.size, buffer)) continue;
++          if (headerDigest && stat.size === info.size) throw new Error(`SHA256 mismatch: ${rel}`);
+         }
        }
        throw new Error(`unexpected entry type, size or link target: ${rel}`);
-     }
-

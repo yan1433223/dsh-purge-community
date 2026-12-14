@@ -38,9 +38,9 @@
 本仓库相对上游 `1.7.33` 只修改了两个文件，完整差异见 [`rc2-hotfix.patch`](rc2-hotfix.patch) 与 [`MODIFICATIONS.md`](MODIFICATIONS.md)：
 
 - `lib/core.js`：`sessionOwner()` 支持整个 `0.3.0-rc.N` 系列，不再只匹配 `0.3.0-rc.1`。
-- `lib/extract-asar.js`：在保留签名和打包文件严格校验的前提下，兼容 rc.2 官方归档中 `unpacked` 原生文件头部元数据与实际 sidecar 文件不一致的问题。
+- `lib/extract-asar.js`：保留签名、打包文件和正常/无 integrity 的 unpacked 条目的原有校验；仅在 unpacked 头部 size/hash 与实际文件不符时，要求暂存文件与官方 sidecar 为同大小、同 SHA-256 的普通文件，并保留原来的错误语义。
 
-本地验证中提取校验通过，补丁写入 0 失败；本仓库不包含 Windows handoff helper 修复或更新 TLS 修复，也不是完整的上游开发仓库历史。
+同一修复已整理成上游 PR [#434](https://github.com/kingcharleslzy-ai/dsh-purge/pull/434)（含回归测试，供维护者审核）。本地验证中提取校验通过，补丁写入 0 失败；本仓库不包含 Windows handoff helper 修复或更新 TLS 修复，也不是完整的上游开发仓库历史。
 
 ---
 
