@@ -14,7 +14,12 @@ Upstream issue context: <https://github.com/kingcharleslzy-ai/dsh-purge/issues/4
 (DSH 0.3.0-rc.2 × dsh-purge-community 1.7.33 compatibility report).
 
 Upstream pull request with the same reviewed logic and regression tests:
-<https://github.com/kingcharleslzy-ai/dsh-purge/pull/434> (prepared for review; merge status may change).
+<https://github.com/kingcharleslzy-ai/dsh-purge/pull/434>. It was **closed without merging** as
+overlapping/superseded by upstream <https://github.com/kingcharleslzy-ai/dsh-purge/pull/440>, which
+was merged into `master`. Maintainers noted that comparing only the adjacent `.unpacked` copy cannot
+prove provenance for signed files changed after signing; upstream #440 instead uses the full digest
+from the verified release package. The latest upstream release at the time of this note remains
+v1.7.33 and does not include #440, so this repository is kept as a local compatibility snapshot.
 
 ## Changed files (vs. upstream 1.7.33 release archive)
 

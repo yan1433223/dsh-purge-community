@@ -40,7 +40,7 @@
 - `lib/core.js`：`sessionOwner()` 支持整个 `0.3.0-rc.N` 系列，不再只匹配 `0.3.0-rc.1`。
 - `lib/extract-asar.js`：保留签名、打包文件和正常/无 integrity 的 unpacked 条目的原有校验；仅在 unpacked 头部 size/hash 与实际文件不符时，要求暂存文件与官方 sidecar 为同大小、同 SHA-256 的普通文件，并保留原来的错误语义。
 
-同一修复已整理成上游 PR [#434](https://github.com/kingcharleslzy-ai/dsh-purge/pull/434)（含回归测试，供维护者审核）。本地验证中提取校验通过，补丁写入 0 失败；本仓库不包含 Windows handoff helper 修复或更新 TLS 修复，也不是完整的上游开发仓库历史。
+同一思路曾整理成上游 PR [#434](https://github.com/kingcharleslzy-ai/dsh-purge/pull/434)，但该 PR 已因与上游 [#440](https://github.com/kingcharleslzy-ai/dsh-purge/pull/440) 重叠而**未合并关闭**；#440 已合入 `master`（仅源码，最新 Release `v1.7.33` 尚未包含）。维护者指出仅比对旁边的 sidecar 副本不能证明签名后变化文件的来源，#440 改用已核验发行包的完整摘要。本仓库保留为本地兼容快照。本地验证中提取校验通过，补丁写入 0 失败；本仓库不包含 Windows handoff helper 修复或更新 TLS 修复，也不是完整的上游开发仓库历史。
 
 ---
 
